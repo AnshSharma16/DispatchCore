@@ -36,9 +36,14 @@ class NotificationRepository:
 
     async def update_status(
         self,
-        notification: Notification,
+        notification_id: int,
         status: str
     ):
+
+        notification = await self.get_by_id(notification_id)
+        if notification is None:
+            return None
+
         notification.status = status
         await self.db.commit()
         await self.db.refresh(notification)

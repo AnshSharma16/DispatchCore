@@ -1,6 +1,6 @@
 from fastapi import APIRouter, Depends, HTTPException, Query,  BackgroundTasks
 from sqlalchemy.ext.asyncio import AsyncSession
-
+from app.tasks.notification_tasks import deliver_notification_task
 from app.database import get_db
 from app.repositories.notification_repository import NotificationRepository
 from app.adapters.email_adapter import EmailAdapter
@@ -32,8 +32,8 @@ async def create_notification(
     )
 
     background_tasks.add_task(
-        service.deliver_notification,
-        notification
+        deliver_notification_task,
+        notification.id
     )
 
     return notification

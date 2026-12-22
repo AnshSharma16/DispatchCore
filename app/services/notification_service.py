@@ -1,10 +1,11 @@
+import logging
 from app.adapters.email_adapter import EmailAdapter
 from app.models import Notification
 from app.repositories.notification_repository import NotificationRepository
 
+logger = logging.getLogger(__name__)
 
 class NotificationService:
-
     def __init__(
         self,
         repository: NotificationRepository,
@@ -33,7 +34,13 @@ class NotificationService:
     async def get_notifications(self, skip: int, limit: int):
         return await self.repository.get_all(skip, limit)
 
-    async def deliver_notification(self, notification: Notification):
+    async def deliver_notification(self, notification_id: int):
+
+        notification = await self.repository.get_by_id(notification_id)
+
+        if notification is None:
+            return None
+
         try:
             await self.email_adapter.send(
                 recipient=notification.recipient,
@@ -42,7 +49,12 @@ class NotificationService:
             )
 
         except Exception:
-            await self.repository.update_status(notification, "failed")
+            
+            logger.exception(
+            "Notification delivery failed. Notification ID: %s",
+            notification_id
+            )
+            await self.repository.update_status(notification_id, "failed")
             raise
 
-        await self.repository.update_status(notification, "sent")
+        return await self.repository.update_status(notification_id, "sent")
