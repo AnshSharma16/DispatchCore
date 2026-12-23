@@ -1,6 +1,6 @@
-from sqlalchemy import String, Text
+from sqlalchemy import Integer, String, Text, DateTime
 from sqlalchemy.orm import Mapped, mapped_column
-
+from datetime import datetime
 from app.base import Base
 
 
@@ -17,5 +17,17 @@ class Notification(Base):
         nullable=False,
         default="pending",
         server_default="pending"
+    )
+
+    attempts: Mapped[int] = mapped_column(
+        Integer,
+        nullable=False,
+        default=0,
+        server_default="0"
+    )
+
+    processing_started_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True),
+        nullable=True
     )
 
